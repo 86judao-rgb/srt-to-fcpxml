@@ -1,0 +1,17 @@
+{
+  "name": "srt-fcpxml-converter",
+  "version": "1.0.0",
+  "description": "SRT 转 FCPXML 工具 - 将 SRT 字幕转换为 Final Cut Pro XML 格式",
+  "main": "app.js",
+  "scripts": {
+    "start": "open index.html"
+  },
+  "keywords": [
+    "srt",
+    "fcpxml",
+    "subtitle",
+    "converter"
+  ],
+  "author": "",
+  "license": "MIT"
+}

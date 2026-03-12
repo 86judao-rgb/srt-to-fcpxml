@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SRT 转 FCPXML - 字幕格式转换工具</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="header-content">
+                <h1>SRT 转 FCPXML</h1>
+                <p class="subtitle">将 SRT 字幕转换为 Final Cut Pro XML 格式</p>
+            </div>
+            <button class="sponsor-btn" id="sponsorBtn" title="支持作者">
+                <span class="sponsor-icon">☕️</span>
+                <span class="sponsor-text">支持作者</span>
+            </button>
+        </header>
+
+        <main class="main-content">
+            <!-- 配置面板 -->
+            <section class="config-panel">
+                <div class="config-cards">
+                    <div class="config-card">
+                        <div class="config-group">
+                            <label for="projectName">项目名称</label>
+                            <input type="text" id="projectName" placeholder="默认为文件名">
+                        </div>
+                    </div>
+
+                    <div class="config-card">
+                        <div class="config-group">
+                            <label for="frameRate">帧率 (fps)</label>
+                            <select id="frameRate">
+                                <option value="23.976">23.976</option>
+                                <option value="24">24</option>
+                                <option value="25">25</option>
+                                <option value="29.97">29.97</option>
+                                <option value="30" selected>30</option>
+                                <option value="50">50</option>
+                                <option value="59.94">59.94</option>
+                                <option value="60">60</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="config-card">
+                        <div class="config-group">
+                            <label for="subtitleYPosition">位置 (Y轴)</label>
+                            <input type="number" id="subtitleYPosition" placeholder="0" value="0" step="1">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 语气词清理面板 -->
+            <section class="filler-words-panel" id="fillerWordsPanel" style="display: none;">
+                <div class="filler-words-header">
+                    <h3>语气词清理工具 <span class="filler-words-desc">检测并删除单独占据一行的语气词</span></h3>
+                </div>
+                <div class="filler-words-controls">
+                    <button class="btn btn-secondary" id="scanFillerWordsBtn">扫描语气词</button>
+                    <button class="btn btn-danger" id="deleteFillerWordsBtn" disabled>一键删除</button>
+                </div>
+                <div class="filler-words-results" id="fillerWordsResults"></div>
+            </section>
+
+            <!-- 错误提示 -->
+            <div class="error-message" id="errorMessage" style="display: none;"></div>
+
+            <!-- 成功提示 -->
+            <div class="success-message" id="successMessage" style="display: none;"></div>
+
+            <!-- 主工作区 -->
+            <section class="main-workspace">
+                <!-- 左侧上传区域 -->
+                <section class="upload-section">
+                    <div class="upload-area" id="uploadArea">
+                        <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        <p class="upload-text">拖拽 SRT 文件到这里或点击选择</p>
+                        <input type="file" id="fileInput" accept=".srt" hidden>
+                    </div>
+                </section>
+
+                <!-- 右侧编辑区域 -->
+                <article class="editor-main">
+                    <section class="preview-section" id="previewSection" style="display: none;">
+                        <div class="subtitle-editor">
+                            <div class="preview-list" id="previewList"></div>
+                        </div>
+                        <div class="action-buttons">
+                            <button class="btn btn-secondary" id="downloadSrtBtn">下载 SRT</button>
+                            <button class="btn btn-primary" id="convertBtn">下载 FCPXML</button>
+                        </div>
+                    </section>
+                </article>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>© 2026 SRT 转 FCPXML 工具 | 完全离线运行，数据不上传</p>
+        </footer>
+    </div>
+
+    <!-- 赞助模态框 -->
+    <div class="sponsor-modal" id="sponsorModal">
+        <div class="sponsor-modal-content">
+            <button class="sponsor-modal-close" id="sponsorModalClose">×</button>
+            <h2>赞助作者</h2>
+            <p class="sponsor-modal-desc">如果这个工具对你有帮助，欢迎赞助支持开发</p>
+            
+            <div class="qrcode-container">
+                <div class="qrcode-item">
+                    <div class="qrcode-label">微信支付</div>
+                    <div class="qrcode-image" id="wechatQR">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                            <path d="M3 9h18"></path>
+                            <path d="M9 3v18"></path>
+                        </svg>
+                        <p>加载中...</p>
+                    </div>
+                </div>
+                
+                <div class="qrcode-item">
+                    <div class="qrcode-label">支付宝</div>
+                    <div class="qrcode-image" id="alipayQR">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                            <path d="M3 9h18"></path>
+                            <path d="M9 3v18"></path>
+                        </svg>
+                        <p>加载中...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="modules/parser.js"></script>
+    <script src="modules/converter.js"></script>
+    <script src="modules/generator.js"></script>
+    <script src="modules/validator.js"></script>
+    <script src="modules/ui.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
